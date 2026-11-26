@@ -1,0 +1,40 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Polls{% endblock %}
+
+{% block content %}
+<section class="container dashboard">
+  <div class="dash-head">
+    <div>
+      <p class="eyebrow">Polls</p>
+      <h1>Ask a question, see what people think</h1>
+    </div>
+    <a href="{% url 'poll_create' %}" class="btn btn-primary">Create a poll</a>
+  </div>
+
+  {% if polls %}
+    <div class="poll-grid">
+      {% for poll in polls %}
+        <a href="{% url 'poll_detail' poll.pk %}" class="poll-card">
+          <div class="poll-card-top">
+            {% if not poll.is_open %}
+              <span class="badge badge-muted">Closed</span>
+            {% elif poll.pk in voted_ids %}
+              <span class="badge badge-success">✓ You voted</span>
+            {% else %}
+              <span class="badge badge-open">Open</span>
+            {% endif %}
+          </div>
+          <h3>{{ poll.question }}</h3>
+          <p class="post-meta">
+            {{ poll.num_choices }} options · {{ poll.num_votes }} vote{{ poll.num_votes|pluralize }}<br>
+            by {{ poll.creator.get_full_name|default:poll.creator.username }} · {{ poll.created_at|date:"j M Y" }}
+          </p>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty"><p>No polls yet. <a href="{% url 'poll_create' %}">Create the first one.</a></p></div>
+  {% endif %}
+</section>
+{% endblock %}

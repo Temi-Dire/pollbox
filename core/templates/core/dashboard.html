@@ -1,0 +1,87 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="container dashboard">
+  <div class="dash-head">
+    <div>
+      <p class="eyebrow">Dashboard</p>
+      <h1>Hello, {{ user.first_name|default:user.username }}</h1>
+    </div>
+    <span class="badge badge-success">✓ Email verified</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-label">Polls created</span>
+      <span class="stat-value">{{ polls|length }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Votes on your polls</span>
+      <span class="stat-value">{{ votes_received }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Votes you've cast</span>
+      <span class="stat-value">{{ my_votes|length }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Member since</span>
+      <span class="stat-value">{{ user.date_joined|date:"j M Y" }}</span>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <aside class="panel">
+      <h2>Your profile</h2>
+      <dl class="profile">
+        <div><dt>Full name</dt><dd>{{ user.get_full_name|default:"—" }}</dd></div>
+        <div><dt>Username</dt><dd>{{ user.username }}</dd></div>
+        <div><dt>Email</dt><dd>{{ user.email|default:"—" }}</dd></div>
+      </dl>
+    </aside>
+
+    <div class="dash-main">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Your polls</h2>
+          <a href="{% url 'poll_create' %}" class="btn btn-primary">New poll</a>
+        </div>
+        {% if polls %}
+          <ul class="post-list">
+            {% for poll in polls %}
+              <li>
+                <div class="post-list-head">
+                  <h3><a href="{% url 'poll_detail' poll.pk %}">{{ poll.question }}</a></h3>
+                  <span class="post-meta">{{ poll.num_votes }} vote{{ poll.num_votes|pluralize }} · {% if poll.is_open %}Open{% else %}Closed{% endif %}</span>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty"><p>You haven't created a poll yet. <a href="{% url 'poll_create' %}">Create one</a>.</p></div>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <h2>Polls you voted in</h2>
+        {% if my_votes %}
+          <ul class="post-list">
+            {% for vote in my_votes %}
+              <li>
+                <div class="post-list-head">
+                  <h3><a href="{% url 'poll_detail' vote.poll.pk %}">{{ vote.poll.question }}</a></h3>
+                  <span class="post-meta">{{ vote.created_at|date:"j M Y" }}</span>
+                </div>
+                <p>You picked <strong>{{ vote.choice.text }}</strong></p>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty"><p>You haven't voted yet. <a href="{% url 'poll_list' %}">Browse polls</a>.</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

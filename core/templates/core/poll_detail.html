@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ poll.question }}{% endblock %}
+
+{% block content %}
+<section class="auth">
+  <div class="auth-card auth-card-wide">
+    <p class="eyebrow">
+      {% if poll.is_open %}Open poll{% else %}Closed poll{% endif %}
+    </p>
+    <h1>{{ poll.question }}</h1>
+    <p class="post-meta">
+      Asked by {{ poll.creator.get_full_name|default:poll.creator.username }} · {{ poll.created_at|date:"j M Y" }}
+    </p>
+
+    {% if form %}
+      <form method="post" action="{% url 'poll_vote' poll.pk %}" class="vote-form">
+        {% csrf_token %}
+        <fieldset>
+          <legend class="sr-only">Choose one option</legend>
+          {% for radio in form.choice %}
+            <label class="vote-option">
+              {{ radio.tag }}
+              <span>{{ radio.choice_label }}</span>
+            </label>
+          {% endfor %}
+        </fieldset>
+        <button type="submit" class="btn btn-primary btn-block">Vote</button>
+      </form>
+      <p class="field-help center">You can vote once. Results show after you vote.</p>
+    {% else %}
+      {% if user_vote %}
+        <div class="alert">You voted for <strong>{{ user_vote.choice.text }}</strong>.</div>
+      {% elif not user.is_authenticated and poll.is_open %}
+        <div class="alert alert-warning"><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> or <a href="{% url 'register' %}">create an account</a> to vote.</div>
+      {% elif not poll.is_open %}
+        <div class="alert alert-warning">This poll is closed. Here are the final results.</div>
+      {% endif %}
+
+      <ul class="results">
+        {% for choice in choices %}
+          <li class="result{% if choice.is_leading %} is-leading{% endif %}{% if user_vote and user_vote.choice_id == choice.pk %} is-mine{% endif %}">
+            <div class="result-label">
+              <span>{{ choice.text }}{% if user_vote and user_vote.choice_id == choice.pk %} <small>(your vote)</small>{% endif %}</span>
+              <span class="result-num">{{ choice.percent }}% · {{ choice.num_votes }}</span>
+            </div>
+            <div class="bar" role="img" aria-label="{{ choice.percent }} percent"><span style="width: {{ choice.percent }}%"></span></div>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="post-meta">{{ total }} vote{{ total|pluralize }} in total</p>
+    {% endif %}
+
+    {% if is_creator %}
+      <form method="post" action="{% url 'poll_toggle' poll.pk %}" class="poll-owner">
+        {% csrf_token %}
+        <span class="muted">You created this poll.</span>
+        <button type="submit" class="btn btn-outline">{% if poll.is_open %}Close poll{% else %}Reopen poll{% endif %}</button>
+      </form>
+    {% endif %}
+
+    <p class="auth-switch"><a href="{% url 'poll_list' %}">Back to all polls</a></p>
+  </div>
+</section>
+{% endblock %}

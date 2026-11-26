@@ -1,0 +1,20 @@
+{% extends 'core/base.html' %}
+
+{% block title %}New poll{% endblock %}
+
+{% block content %}
+<section class="auth">
+  <div class="auth-card auth-card-wide">
+    <div class="auth-icon">?</div>
+    <h1>Create a poll</h1>
+    <p class="muted">Ask a question and list the options people can choose from.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include 'core/_field.html' with field=form.question %}
+      {% include 'core/_field.html' with field=form.options show_help=True %}
+      <button type="submit" class="btn btn-primary btn-block">Publish poll</button>
+    </form>
+    <p class="auth-switch"><a href="{% url 'poll_list' %}">Back to all polls</a></p>
+  </div>
+</section>
+{% endblock %}

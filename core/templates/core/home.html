@@ -1,0 +1,59 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <p class="eyebrow">Quick polls for your group</p>
+    <h1>Ask a question.<br>Let everyone vote.</h1>
+    <p class="lead">Pollbox lets registered members create polls and vote on each other's questions. One person, one vote, and the results update straight away.</p>
+    <div class="hero-actions">
+      {% if user.is_authenticated %}
+        <a href="{% url 'poll_create' %}" class="btn btn-primary btn-lg">Create a poll</a>
+        <a href="{% url 'poll_list' %}" class="btn btn-outline btn-lg">Browse polls</a>
+      {% else %}
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Create a free account</a>
+        <a href="{% url 'login' %}" class="btn btn-outline btn-lg">I already have one</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="container features">
+  <article class="feature">
+    <div class="feature-icon">1</div>
+    <h3>Sign up and verify</h3>
+    <p>Register, then enter the 6-digit code we email you to confirm your address.</p>
+  </article>
+  <article class="feature">
+    <div class="feature-icon">2</div>
+    <h3>Create a poll</h3>
+    <p>Write a question and list the options people can choose from.</p>
+  </article>
+  <article class="feature">
+    <div class="feature-icon">3</div>
+    <h3>Vote and see results</h3>
+    <p>Members pick one option each. Results show as soon as you vote.</p>
+  </article>
+</section>
+
+<section class="container latest">
+  <div class="section-head panel-head">
+    <h2>Open polls</h2>
+    <a href="{% url 'poll_list' %}">See all polls →</a>
+  </div>
+  {% if latest_polls %}
+    <div class="post-grid">
+      {% for poll in latest_polls %}
+        <a href="{% url 'poll_detail' poll.pk %}" class="poll-card">
+          <p class="post-meta">{{ poll.creator.get_full_name|default:poll.creator.username }} · {{ poll.num_votes }} vote{{ poll.num_votes|pluralize }}</p>
+          <h3>{{ poll.question }}</h3>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty"><p>No open polls yet. <a href="{% url 'poll_create' %}">Ask the first question.</a></p></div>
+  {% endif %}
+</section>
+{% endblock %}
